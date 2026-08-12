@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from "../../store/hook";
 import { registerUser } from "../../store/authSlice";
 import { Status } from "../../globals/types/type";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const Register = () => {
  
@@ -27,16 +28,35 @@ const Register = () => {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
+    // Validation
+    if (!data.username || !data.email || !data.password) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    
+    if (data.password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+    
+    toast.loading("Creating your account...");
     dispatch(registerUser(data));
   };
 
-  useEffect(()=>{
-    if(status===Status.SUCCESS){
-          navigate("/login")
-    }else if (status === Status.ERROR){
-      alert("Something went wrong")
+  useEffect(() => {
+    if (status === Status.SUCCESS) {
+      toast.dismiss(); // Dismiss loading toast
+      toast.success("Account created successfully! Redirecting to login...");
+      
+      setTimeout(() => {
+        navigate("/login");
+      }, 500);
+    } else if (status === Status.ERROR) {
+      toast.dismiss(); // Dismiss loading toast
+      toast.error("Registration failed. Please check your details and try again.");
     }
-  },[status])
+  }, [status, navigate]);
 
   return (
   <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-rose-50 flex items-center justify-center py-12 px-6">
