@@ -20,7 +20,7 @@ const Product = () => {
   },[])
 
   const filterProducts=(categories="Jhumka")=>{
-   const items=products.filter((item)=> item.Category.categoryName ===categories);
+   const items=products.filter((item)=> item?.Category?.categoryName ===categories);
    setCategoriesProducts(items) 
   }
 

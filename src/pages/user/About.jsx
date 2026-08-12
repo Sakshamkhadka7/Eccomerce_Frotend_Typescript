@@ -22,7 +22,11 @@ const team = [
     name: "Rubina Maharjan",
     role: "UI/UX Designer",
     image: "https://i.pravatar.cc/300?img=49",
-  },
+  },{
+    name:"Smriti Pyatha",
+    role :"Quality assurance",
+    image:"https://i.pravatar.cc/300?img=48"
+  }
 ];
 
 const About = () => {
