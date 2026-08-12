@@ -3,6 +3,7 @@ import { useAppDispatch, useAppSelector } from "../../store/hook";
 import { getMe, loginUser } from "../../store/authSlice";
 import { Link, useNavigate } from "react-router-dom";
 import { Status } from "../../globals/types/type";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const dispatch = useAppDispatch();
@@ -25,25 +26,40 @@ const Login = () => {
     }));
   };
 
-  const handleSubmit =async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(users);
-  const result=await  dispatch(loginUser(users));
-   await dispatch(getMe())
-  
-  }
+    
+    // Validation
+    if (!users.email || !users.password) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+    
+    try {
+      const result = await dispatch(loginUser(users));
+      if (result.type === loginUser.fulfilled.type) {
+        toast.loading("Loading user data...");
+        await dispatch(getMe());
+      }
+    } catch (error) {
+    console.log("Error occured at login",error);
+    }
+  };
 useEffect(() => {
     if (status === Status.SUCCESS && user.token) {
-
-        if(user.role==="admin"){
-            navigate("/admin");
-        }else{
-            navigate("/products");
+      toast.success("Login successful");
+      
+      setTimeout(() => {
+        if (user.role === "admin") {
+          navigate("/admin");
+        } else {
+          navigate("/products");
         }
-
+      }, 500);
+    } else if (status === Status.ERROR) {
+      toast.error("Invalid email or password");
     }
-
-},[status,user])
+  }, [status, user, navigate]);
 
  return (
   <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-rose-50 flex items-center justify-center py-12 px-6">
